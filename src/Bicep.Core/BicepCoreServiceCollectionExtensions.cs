@@ -98,6 +98,7 @@ public static class BicepCoreServiceCollectionExtensions
         services.TryAddSingleton<IBicepDocumentationGenerator, BicepDocumentationGenerator>();
         services.TryAddSingleton<IArtifactVersionProvider, OciArtifactVersionProvider>();
         services.AddHttpClient<ICliReleaseProvider, CdnCliReleaseProvider>();
+        services.TryAddSingleton<DependencyDiscoveryService>();
         services.AddBicepRegistryCatalogServices();
         services.TryAddSingleton<BicepCompiler>();
 
