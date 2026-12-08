@@ -15,6 +15,7 @@ using Bicep.Core.Parsing;
 using Bicep.Core.RegistryClients.Oci;
 using Bicep.Core.Resources;
 using Bicep.Core.Semantics;
+using Bicep.Core.SemanticVersioning;
 using Bicep.Core.SourceGraph;
 using Bicep.Core.Syntax;
 using Bicep.Core.Text;
@@ -184,26 +185,7 @@ namespace Bicep.Core.Analyzers.Linter.Rules
         }
 
         public static string[] GetMoreRecentModuleVersions(string[] availableVersions, string modulePath, string referencedVersion)
-        {
-            if (!SemVersion.TryParse(referencedVersion, SemVersionStyles.Strict, out SemVersion? requestedSemver))
-            {
-                // Invalid semantic version
-                return [];
-            }
-
-            if (!availableVersions.Any())
-            {
-                // The module name is not recognized.
-                return [];
-            }
-
-            var availableParsedVersions = availableVersions
-                .Select(v => (version: v, semVersion: SemVersion.Parse(v, SemVersionStyles.Strict)));
-
-            return [.. availableParsedVersions.Where(v => v.semVersion.ComparePrecedenceTo(requestedSemver) > 0)
-                .OrderByDescending(v => v.semVersion, SemVersion.PrecedenceComparer)
-                .Select(v => v.version)];
-        }
+            => [.. StrictSemVer.GetNewerVersions(availableVersions, referencedVersion)];
 
         // Find the portion of the module/path:version string that corresponds to the module version,
         //   i.e., the span of the text that should be replaced for a fix
